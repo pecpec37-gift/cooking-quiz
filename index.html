@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🍳 料理クイズ道場</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700;900&family=Noto+Sans+JP:wght@400;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<script src="https://pecpec37-gift.github.io/portal/stamp.js"></script>
+<style>
+:root{
+  --bg:#0f0a04;--bg2:#1a1106;--surface:#211608;--surface2:#2e200c;
+  --border:rgba(234,179,8,0.18);
+  --yellow:#ca8a04;--yellow2:#eab308;--yellow3:#fef08a;
+  --orange:#ea580c;--orange2:#f97316;
+  --green:#16a34a;--red:#ef4444;
+  --text:#fefce8;--text2:rgba(254,252,232,0.7);--text3:rgba(254,252,232,0.38);
+  --radius:6px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:'Noto Sans JP',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse at 10% 10%,rgba(202,138,4,0.12) 0%,transparent 50%),radial-gradient(ellipse at 90% 90%,rgba(234,88,12,0.08) 0%,transparent 50%);pointer-events:none;z-index:0;}
+.screen{display:none;position:relative;z-index:1;}.screen.active{display:block;}
+#screen-top{min-height:100vh;}
+.top-hero{background:linear-gradient(160deg,#201205 0%,#0f0a04 55%,#080603 100%);padding:52px 24px 44px;text-align:center;border-bottom:1px solid var(--border);position:relative;overflow:hidden;}
+.top-hero::before{content:'🍳';position:absolute;right:-10px;bottom:-20px;font-size:200px;opacity:0.04;pointer-events:none;}
+.top-hero::after{content:'🔪';position:absolute;left:10px;top:10px;font-size:120px;opacity:0.035;pointer-events:none;}
+.top-eyebrow{font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:0.22em;color:var(--yellow2);text-transform:uppercase;margin-bottom:12px;}
+.top-title{font-family:'Zen Kaku Gothic New',sans-serif;font-weight:900;font-size:clamp(34px,7vw,62px);line-height:1.1;color:var(--text);margin-bottom:8px;}
+.top-title span{color:var(--yellow3);}
+.top-sub{font-size:13px;color:var(--text2);letter-spacing:0.06em;margin-bottom:28px;}
+.top-rule{display:inline-block;background:rgba(202,138,4,0.08);border:1px solid rgba(202,138,4,0.22);border-radius:6px;padding:14px 20px;text-align:left;font-size:12px;line-height:2;color:var(--text2);}
+.top-rule strong{color:var(--yellow3);}
+.genres-wrap{max-width:920px;margin:0 auto;padding:32px 20px 20px;}
+.genres-label{font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:0.2em;color:var(--text3);text-transform:uppercase;margin-bottom:16px;display:flex;align-items:center;gap:10px;}
+.genres-label::after{content:'';flex:1;height:1px;background:var(--border);}
+.genres-hint{font-size:12px;color:var(--yellow3);background:rgba(202,138,4,0.08);border:1px solid rgba(202,138,4,0.2);border-radius:4px;padding:8px 14px;margin-bottom:20px;text-align:center;letter-spacing:0.04em;}
+.genres-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-bottom:24px;}
+.genre-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px 18px;cursor:pointer;transition:transform 0.12s,box-shadow 0.12s,border-color 0.12s;position:relative;overflow:hidden;}
+.genre-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(202,138,4,0.08),transparent);opacity:0;transition:opacity 0.15s;}
+.genre-card:hover{transform:translateY(-3px);box-shadow:0 10px 30px rgba(0,0,0,0.5),0 0 20px rgba(202,138,4,0.08);border-color:rgba(234,179,8,0.5);}
+.genre-card:hover::before{opacity:1;}
+.genre-accent{position:absolute;top:0;left:0;right:0;height:3px;border-radius:6px 6px 0 0;}
+.genre-icon{font-size:30px;line-height:1;margin-bottom:8px;display:block;}
+.genre-name{font-family:'Zen Kaku Gothic New',sans-serif;font-weight:900;font-size:16px;margin-bottom:4px;color:var(--text);}
+.genre-desc{font-size:11px;color:var(--text3);margin-bottom:4px;line-height:1.6;}
+.genre-count{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--text3);letter-spacing:0.1em;}
+.genre-start{position:absolute;top:14px;right:14px;font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:0.1em;color:var(--yellow2);opacity:0;transition:opacity 0.15s;}
+.genre-card:hover .genre-start{opacity:1;}
+.ranking-btn-wrap{text-align:center;padding:8px 0 36px;}
+.ranking-btn{font-family:'Share Tech Mono',monospace;font-size:11px;letter-spacing:0.12em;padding:10px 24px;background:none;border:1px solid var(--border);color:var(--text3);border-radius:3px;cursor:pointer;transition:all 0.15s;}
+.ranking-btn:hover{border-color:var(--yellow3);color:var(--yellow3);}
+#screen-intro{min-height:100vh;display:none;flex-direction:column;align-items:center;justify-content:center;padding:40px 24px;}
+#screen-intro.active{display:flex;}
+.intro-box{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:32px 28px;width:100%;max-width:420px;text-align:center;}
+.intro-icon{font-size:52px;margin-bottom:10px;display:block;}
+.intro-name{font-family:'Zen Kaku Gothic New',sans-serif;font-weight:900;font-size:24px;margin-bottom:4px;color:var(--yellow3);}
+.intro-desc{font-size:12px;color:var(--text3);margin-bottom:20px;line-height:1.7;}
+.intro-rule{font-size:12px;line-height:1.9;color:var(--text2);text-align:left;background:rgba(202,138,4,0.07);border-radius:6px;padding:12px 14px;margin-bottom:20px;}
+.intro-rule strong{color:var(--yellow3);}
+.name-label{font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:0.18em;color:var(--text3);text-transform:uppercase;margin-bottom:6px;text-align:left;}
+.name-input{width:100%;background:var(--bg2);border:1px solid var(--border);border-radius:6px;padding:10px 14px;color:var(--text);font-family:'Noto Sans JP',sans-serif;font-size:14px;margin-bottom:16px;outline:none;transition:border-color 0.15s;}
+.name-input:focus{border-color:var(--yellow2);}
+.name-input::placeholder{color:var(--text3);}
+.start-btn{width:100%;padding:14px;background:var(--yellow);color:#fff;font-family:'Zen Kaku Gothic New',sans-serif;font-weight:900;font-size:16px;border:none;border-radius:6px;cursor:pointer;transition:background 0.15s,transform 0.1s;letter-spacing:0.04em;}
+.start-btn:hover{background:var(--yellow2);}
+.start-btn:active{transform:scale(0.98);}
+.back-link{margin-top:14px;font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--text3);cursor:pointer;transition:color 0.15s;background:none;border:none;}
+.back-link:hover{color:var(--text);}
+#screen-quiz{min-height:100vh;}
+.quiz-header{background:var(--bg2);border-bottom:1px solid var(--border);padding:12px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;position:sticky;top:0;z-index:10;}
+.quiz-progress{flex:1;height:3px;background:rgba(202,138,4,0.15);border-radius:2px;overflow:hidden;min-width:60px;}
+.quiz-progress-fill{height:100%;background:linear-gradient(90deg,var(--yellow),var(--orange2));border-radius:2px;transition:width 0.3s;}
+.quiz-qnum{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--text3);white-space:nowrap;letter-spacing:0.08em;}
+.quiz-score{font-family:'Share Tech Mono',monospace;font-size:13px;color:var(--yellow3);white-space:nowrap;}
+.quiz-timer-wrap{display:flex;align-items:center;gap:5px;}
+.quiz-timer{font-family:'Zen Kaku Gothic New',sans-serif;font-weight:900;font-size:22px;color:var(--yellow3);min-width:40px;text-align:right;transition:color 0.3s;}
+.quiz-timer.danger{color:#ef4444;animation:pulse 0.5s infinite alternate;}
+@keyframes pulse{from{opacity:1;}to{opacity:0.5;}}
+.quiz-timer-label{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--text3);letter-spacing:0.1em;}
+.quiz-body{max-width:640px;margin:0 auto;padding:28px 20px 40px;}
+.quiz-type-badge{font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:0.16em;padding:3px 10px;border-radius:3px;display:inline-block;margin-bottom:14px;text-transform:uppercase;}
+.quiz-type-badge.type-4{background:rgba(202,138,4,0.15);color:var(--yellow2);}
+.quiz-type-badge.type-ox{background:rgba(16,185,129,0.12);color:#34d399;}
+.quiz-q{font-family:'Zen Kaku Gothic New',sans-serif;font-weight:700;font-size:clamp(16px,4vw,20px);line-height:1.65;margin-bottom:22px;color:var(--text);}
+.choices{display:flex;flex-direction:column;gap:10px;}
+.choice-btn{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 18px;text-align:left;font-family:'Noto Sans JP',sans-serif;font-size:14px;color:var(--text);cursor:pointer;transition:all 0.12s;display:flex;align-items:center;gap:12px;}
+.choice-btn:hover:not(:disabled){background:var(--surface2);border-color:rgba(234,179,8,0.5);transform:translateX(4px);}
+.choice-btn:disabled{cursor:default;}
+.choice-btn.correct{background:rgba(16,185,129,0.15);border-color:#10b981;color:#34d399;}
+.choice-btn.wrong{background:rgba(239,68,68,0.12);border-color:#ef4444;color:#f87171;}
+.choice-label{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--text3);min-width:20px;}
+.ox-choices{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.ox-btn{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:28px 16px;font-size:38px;cursor:pointer;transition:all 0.12s;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;}
+.ox-btn span{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--text3);letter-spacing:0.1em;}
+.ox-btn:hover:not(:disabled){transform:scale(1.03);border-color:rgba(234,179,8,0.5);}
+.ox-btn:disabled{cursor:default;}
+.ox-btn.correct{background:rgba(16,185,129,0.15);border-color:#10b981;}
+.ox-btn.wrong{background:rgba(239,68,68,0.12);border-color:#ef4444;}
+.feedback-bar{margin-top:14px;padding:12px 16px;border-radius:6px;font-size:13px;font-weight:700;opacity:0;transition:opacity 0.2s;min-height:44px;}
+.feedback-bar.show{opacity:1;}
+.feedback-bar.ok{background:rgba(16,185,129,0.1);color:#34d399;border:1px solid rgba(16,185,129,0.28);}
+.feedback-bar.ng{background:rgba(239,68,68,0.08);color:#f87171;border:1px solid rgba(239,68,68,0.22);}
+.next-btn{margin-top:14px;width:100%;padding:12px;background:var(--yellow);color:#fff;font-family:'Zen Kaku Gothic New',sans-serif;font-weight:900;font-size:15px;border:none;border-radius:6px;cursor:pointer;transition:background 0.15s;display:none;}
+.next-btn.show{display:block;}
+.next-btn:hover{background:var(--yellow2);}
+#screen-result{min-height:100vh;display:none;flex-direction:column;align-items:center;padding:40px 20px 60px;}
+#screen-result.active{display:flex;}
+.result-box{width:100%;max-width:520px;}
+.result-genre{font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:0.2em;color:var(--text3);text-transform:uppercase;margin-bottom:8px;text-align:center;}
+.result-score-wrap{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:28px;text-align:center;margin-bottom:20px;}
+.result-medal{font-size:48px;margin-bottom:8px;display:block;}
+.result-score{font-family:'Zen Kaku Gothic New',sans-serif;font-weight:900;font-size:64px;line-height:1;color:var(--yellow3);}
+.result-score-label{font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:0.16em;color:var(--text3);margin-bottom:16px;text-transform:uppercase;}
+.result-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px;}
+.result-stat{background:var(--bg2);border-radius:6px;padding:12px 8px;text-align:center;}
+.result-stat-val{font-family:'Zen Kaku Gothic New',sans-serif;font-weight:900;font-size:24px;color:var(--yellow3);}
+.result-stat-val.green{color:#34d399;}
+.result-stat-val.gold{color:var(--yellow3);}
+.result-stat-label{font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:0.1em;color:var(--text3);margin-top:2px;}
+.result-actions{display:flex;gap:10px;margin-bottom:24px;}
+.result-btn{flex:1;padding:12px;font-family:'Zen Kaku Gothic New',sans-serif;font-weight:700;font-size:14px;border-radius:6px;cursor:pointer;transition:all 0.15s;}
+.result-btn-primary{background:var(--yellow);color:#fff;border:none;}
+.result-btn-primary:hover{background:var(--yellow2);}
+.result-btn-secondary{background:none;color:var(--text2);border:1px solid var(--border);}
+.result-btn-secondary:hover{border-color:var(--yellow2);color:var(--yellow2);}
+.wrong-section{width:100%;max-width:520px;}
+.wrong-label{font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:0.18em;color:var(--text3);text-transform:uppercase;margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--border);}
+.wrong-item{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:16px;margin-bottom:10px;}
+.wrong-item-num{font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:0.14em;color:var(--text3);margin-bottom:6px;}
+.wrong-item-q{font-size:14px;line-height:1.6;color:var(--text);margin-bottom:10px;font-weight:700;}
+.wrong-item-ans{display:flex;align-items:flex-start;gap:8px;font-size:13px;}
+.wrong-item-ans-label{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--green);background:rgba(16,185,129,0.1);padding:2px 7px;border-radius:2px;white-space:nowrap;margin-top:1px;}
+.wrong-item-ans-text{color:#34d399;line-height:1.5;}
+.portal-back{display:block;text-align:center;margin-top:28px;font-family:'Share Tech Mono',monospace;font-size:12px;letter-spacing:0.1em;color:var(--text3);text-decoration:none;padding:10px 20px;border:1px solid var(--border);border-radius:3px;transition:all 0.15s;}
+.portal-back:hover{border-color:var(--yellow2);color:var(--yellow2);}
+#screen-ranking{min-height:100vh;padding:40px 20px 60px;}
+.ranking-wrap{max-width:600px;margin:0 auto;}
+.ranking-top{display:flex;align-items:center;gap:12px;margin-bottom:24px;}
+.ranking-title{font-family:'Zen Kaku Gothic New',sans-serif;font-weight:900;font-size:22px;color:var(--yellow3);flex:1;}
+.ranking-back{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--text3);background:none;border:1px solid var(--border);border-radius:3px;padding:6px 14px;cursor:pointer;transition:all 0.15s;}
+.ranking-back:hover{border-color:var(--yellow3);color:var(--yellow3);}
+.ranking-tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin-bottom:20px;border-bottom:1px solid var(--border);}
+.ranking-tabs::-webkit-scrollbar{display:none;}
+.ranking-tab{flex-shrink:0;font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:0.1em;padding:10px 12px;background:none;border:none;border-bottom:2px solid transparent;color:var(--text3);cursor:pointer;transition:all 0.15s;white-space:nowrap;}
+.ranking-tab.active{color:var(--yellow2);border-bottom-color:var(--yellow2);}
+.ranking-list{display:flex;flex-direction:column;gap:6px;}
+.ranking-empty{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--text3);text-align:center;padding:32px;letter-spacing:0.1em;}
+.ranking-row{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:12px 16px;}
+.ranking-row.top1{border-color:rgba(234,179,8,0.5);background:rgba(234,179,8,0.05);}
+.ranking-row.top2{border-color:rgba(200,200,200,0.25);}
+.ranking-row.top3{border-color:rgba(180,100,30,0.3);}
+.ranking-pos{font-family:'Zen Kaku Gothic New',sans-serif;font-weight:900;font-size:18px;min-width:28px;color:var(--text3);}
+.ranking-pos.gold{color:#f59e0b;}.ranking-pos.silver{color:#9ca3af;}.ranking-pos.bronze{color:#b45309;}
+.ranking-name{flex:1;font-size:14px;font-weight:700;color:var(--text);}
+.ranking-score{font-family:'Zen Kaku Gothic New',sans-serif;font-weight:900;font-size:20px;color:var(--yellow3);}
+.ranking-date{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--text3);margin-left:6px;}
+.ranking-del{font-size:11px;color:var(--text3);background:none;border:none;cursor:pointer;padding:4px 8px;margin-top:12px;font-family:'Share Tech Mono',monospace;letter-spacing:0.08em;transition:color 0.15s;}
+.ranking-del:hover{color:#ef4444;}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--bg2);color:var(--yellow3);font-family:'Share Tech Mono',monospace;font-size:12px;padding:10px 20px;border-radius:6px;border:1px solid var(--yellow);z-index:9999;opacity:0;transition:all 0.3s;pointer-events:none;white-space:nowrap;}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+.portal-fixed-btn{position:fixed;bottom:20px;left:20px;z-index:9999;display:inline-flex;align-items:center;gap:8px;padding:10px 18px;background:rgba(15,10,4,0.92);color:var(--yellow3);font-family:'Share Tech Mono',monospace;font-size:12px;letter-spacing:0.08em;border-radius:4px;border:1px solid rgba(202,138,4,0.35);text-decoration:none;backdrop-filter:blur(6px);box-shadow:0 4px 16px rgba(0,0,0,0.5);transition:all 0.15s;white-space:nowrap;}
+.portal-fixed-btn:hover{background:rgba(15,10,4,0.98);border-color:rgba(234,179,8,0.7);transform:translateY(-1px);}
+@media(max-width:480px){.genres-grid{grid-template-columns:1fr 1fr;}.result-actions{flex-direction:column;}.portal-fixed-btn{bottom:14px;left:14px;padding:8px 14px;font-size:11px;}}
+</style>
+</head>
+<body>
+<div id="screen-top" class="screen active">
+  <div class="top-hero">
+    <div class="top-eyebrow">Tommy's Quiz Dojo</div>
+    <h1 class="top-title">料理<span>クイズ</span>道場</h1>
+    <p class="top-sub">調理技術・和食・洋食・アジア・調味料・お菓子まで幅広く学ぼう！</p>
+    <div class="top-rule">📋 制限時間：<strong>120秒</strong> ／ 各ジャンル<strong>10問</strong>ランダム出題<br>✅ 正解 → <strong>+10点</strong> ＋ 時間+5秒<br>❌ 不正解 → 減点なし ＋ 時間−5秒のペナルティ<br>🏆 残り時間がそのままボーナス点に加算！<br>【4択】と【○×】がランダムにミックスされます</div>
+  </div>
+  <div class="genres-wrap">
+    <div class="genres-label">// ジャンルを選んでスタート</div>
+    <div class="genres-hint">👆 カードをクリックするとすぐに始められます</div>
+    <div class="genres-grid" id="genres-grid"></div>
+    <div class="ranking-btn-wrap"><button class="ranking-btn" onclick="showRanking()">🏆 スコアランキングを見る</button></div>
+  </div>
+</div>
+<div id="screen-intro" class="screen">
+  <div class="intro-box">
+    <span class="intro-icon" id="intro-icon"></span>
+    <div class="intro-name" id="intro-name"></div>
+    <div class="intro-desc" id="intro-desc"></div>
+    <div class="intro-rule">制限時間：<strong>120秒</strong> ／ 10問ランダム出題（4択＋○×ミックス）<br>✅ 正解 → <strong>+10点</strong> ＋ 時間+5秒<br>❌ 不正解 → 減点なし ＋ 時間−5秒<br>🏆 残り時間がそのままボーナス点に加算</div>
+    <div class="name-label">// Your Name（ランキングに表示）</div>
+    <input class="name-input" id="name-input" type="text" maxlength="20" placeholder="プレーヤー名（任意）">
+    <button class="start-btn" onclick="startGame()">スタート ▶</button>
+    <button class="back-link" onclick="showScreen('screen-top')">← 戻る</button>
+  </div>
+</div>
+<div id="screen-quiz" class="screen">
+  <div class="quiz-header">
+    <div class="quiz-qnum" id="quiz-qnum">Q1 / 10</div>
+    <div class="quiz-progress"><div class="quiz-progress-fill" id="quiz-progress-fill" style="width:0%"></div></div>
+    <div class="quiz-score" id="quiz-score">0 pt</div>
+    <div class="quiz-timer-wrap"><div class="quiz-timer" id="quiz-timer">120</div><div class="quiz-timer-label">秒</div></div>
+  </div>
+  <div class="quiz-body">
+    <div class="quiz-type-badge" id="quiz-type-badge">4択</div>
+    <div class="quiz-q" id="quiz-q"></div>
+    <div id="quiz-choices"></div>
+    <div class="feedback-bar" id="feedback-bar"></div>
+    <button class="next-btn" id="next-btn" onclick="nextQuestion()">次の問題へ →</button>
+  </div>
+</div>
+<div id="screen-result" class="screen">
+  <div class="result-box">
+    <div class="result-genre" id="result-genre"></div>
+    <div class="result-score-wrap">
+      <span class="result-medal" id="result-medal">🏆</span>
+      <div class="result-score" id="result-score">0</div>
+      <div class="result-score-label">TOTAL SCORE</div>
+      <div class="result-stats">
+        <div class="result-stat"><div class="result-stat-val green" id="result-correct">0</div><div class="result-stat-label">正解数</div></div>
+        <div class="result-stat"><div class="result-stat-val" id="result-wrong">0</div><div class="result-stat-label">不正解数</div></div>
+        <div class="result-stat"><div class="result-stat-val gold" id="result-bonus">+0</div><div class="result-stat-label">時間ボーナス</div></div>
+      </div>
+    </div>
+    <div class="result-actions">
+      <button class="result-btn result-btn-primary" onclick="retryGame()">もう一度挑戦</button>
+      <button class="result-btn result-btn-secondary" onclick="showScreen('screen-top')">← トップへ</button>
+    </div>
+  </div>
+  <div class="wrong-section" id="wrong-section"></div>
+  <a class="portal-back" href="https://pecpec37-gift.github.io/portal/">← とみやんのゲームランド</a>
+</div>
+<div id="screen-ranking" class="screen">
+  <div class="ranking-wrap">
+    <div class="ranking-top"><div class="ranking-title">🏆 スコアランキング</div><button class="ranking-back" onclick="showScreen('screen-top')">← トップへ</button></div>
+    <div class="ranking-tabs" id="ranking-tabs"></div>
+    <div class="ranking-list" id="ranking-list"></div>
+    <div style="text-align:center;margin-top:16px;"><button class="ranking-del" onclick="deleteRanking()">🗑️ このジャンルの記録を削除</button></div>
+  </div>
+</div>
+<div id="toast"></div>
+<a class="portal-fixed-btn" href="https://pecpec37-gift.github.io/portal/">← とみやんのゲームランド</a>
+<script>
+const GENRES=[
+  {id:'technique',icon:'🔪',name:'基本の調理技術',  color:'#ea580c',desc:'切り方・火加減・調理法・用語'},
+  {id:'washoku',  icon:'🍳',name:'和食の基本',       color:'#dc2626',desc:'だし・みりん・醤油・和の技法'},
+  {id:'western',  icon:'🍝',name:'洋食・イタリアン', color:'#2563eb',desc:'パスタ・ソース・フランス料理'},
+  {id:'asian',    icon:'🥘',name:'中華・アジア料理', color:'#16a34a',desc:'中華・タイ・韓国・ベトナム'},
+  {id:'seasoning',icon:'🧂',name:'調味料・食材知識', color:'#9333ea',desc:'スパイス・だし・油・チーズ'},
+  {id:'sweets',   icon:'🎂',name:'お菓子・製菓',     color:'#db2777',desc:'ケーキ・クリーム・和菓子'},
+];
+const DB={
+technique:[
+  {type:'4',q:'「みじん切り」とはどんな切り方か？',c:['食材を縦に細長く切る切り方','薄く輪切りにする切り方','食材を細かくなるまで刻む切り方','食材を乱雑に大きく切る切り方'],a:2},
+  {type:'ox',q:'「下茹で」とは食材を本調理の前にあらかじめ茹でておくことだ。',a:true},
+  {type:'4',q:'「炒める」のに適した調理器具はどれか？',c:['フライパン','土鍋','蒸し器','圧力鍋'],a:0},
+  {type:'ox',q:'「面取り」とは煮崩れを防ぐために野菜の角を取ることだ。',a:true},
+  {type:'4',q:'「湯煎（ゆせん）」とはどんな調理法か？',c:['食材を直接お湯の中で茹でる方法','容器をお湯の入った鍋に入れて間接的に加熱する方法','お湯を回しかけながら加熱する方法','蒸気で食材を加熱する方法'],a:1},
+  {type:'ox',q:'「落し蓋」を使うと煮汁が対流して食材に均一に染み込む。',a:true},
+  {type:'4',q:'「ブランチング」とはどんな調理技術か？',c:['短時間茹でて冷水に取る下処理','揚げ物の二度揚げ技法','じっくり煮込む長時間調理','肉をたたいて柔らかくする技法'],a:0},
+  {type:'ox',q:'「強火」は鍋底全体に炎が当たる程度の火加減だ。',a:true},
+  {type:'4',q:'「乳化（エマルジョン）」とはどういう状態か？',c:['水と油が混ざり合った状態','食材の色が変わった状態','食材のでんぷんが糊化した状態','食材が柔らかくなった状態'],a:0},
+  {type:'ox',q:'「糸切り」は食材を糸のように細く切ることで千切りよりさらに細い切り方だ。',a:true},
+  {type:'4',q:'「マリネ」とはどんな調理法か？',c:['食材を油で揚げること','食材を砂糖で保存すること','食材を塩で脱水すること','食材を酸・油・香辛料などの液体に漬け込むこと'],a:3},
+  {type:'ox',q:'「煮る」と「茹でる」の違いは、煮るは調味料を加えた煮汁で調理することだ。',a:true},
+  {type:'4',q:'料理で「さしすせそ」の順番はどれか？',c:['塩・砂糖・醤油・酢・味噌','砂糖・塩・酢・醤油・味噌','醤油・塩・砂糖・酢・味噌','味噌・砂糖・塩・酢・醤油'],a:1},
+  {type:'ox',q:'「塩もみ」は食材の余分な水分を出したり臭みを取るために行う。',a:true},
+  {type:'4',q:'「ルー」とは料理でどんなものを指すか？',c:['卵白を泡立てたもの','小麦粉をバターで炒めたもの','野菜を裏ごしした素材','肉の出汁を濃縮したソース'],a:1},
+  {type:'ox',q:'「霜降り」とは食材に熱湯をかけるか短時間茹でて表面を白くする下処理だ。',a:true},
+  {type:'4',q:'「フランベ」とはどんな調理技術か？',c:['料理にアルコールを加えて火をつけ燃やす技法','フランスパンをオーブンで焼く方法','鍋をゆっくり回しながら煮込む技法','フライパンを振って食材を混ぜる動作'],a:0},
+  {type:'ox',q:'「泡立て器（ホイッパー）」は生クリームを泡立てるときや卵を溶くときに使う器具だ。',a:true},
+  {type:'4',q:'「アルデンテ」とはパスタのどんな状態か？',c:['完全に柔らかく茹でた状態','茹でる前の生の状態','中心にわずかに芯が残る歯ごたえある茹で加減','冷水で締めた後の状態'],a:2},
+  {type:'ox',q:'「和える（あえる）」とは食材を調味料や他の食材と混ぜ合わせることだ。',a:true},
+  {type:'4',q:'「スチームオーブン」の特徴として正しいのはどれか？',c:['蒸気と熱風で食材をしっとり加熱できる','炭火でゆっくり加熱する','食材を油で揚げることができる','電子レンジと同じ原理で加熱する'],a:0},
+  {type:'ox',q:'「煮詰める」とは液体を加熱し水分を蒸発させて濃度を高めることだ。',a:true},
+  {type:'4',q:'「こし器（ストレーナー）」を使う主な目的はどれか？',c:['食材を適切なサイズに切り揃える','食材を薄く伸ばす','液体のかたまりを取り除いて滑らかにする','食材を細かく砕く'],a:2},
+  {type:'ox',q:'「ペーパータオル」はキッチンで揚げ物の油切りや食材の水気拭き取りに使える。',a:true},
+  {type:'4',q:'「スライサー（マンドリン）」の主な用途はどれか？',c:['食材を均一な薄さでスライスする','食材を細かく刻む','食材をすりおろす','食材の汁を絞り出す'],a:0},
+  {type:'ox',q:'「炊く」とは水分を吸収させながら米などを加熱調理することだ。',a:true},
+  {type:'4',q:'揚げ物の「二度揚げ」をする主な目的はどれか？',c:['色をきれいにつけるため','表面をカリッとさせ中まで火を通すため','衣を厚くするため','油の節約のため'],a:1},
+  {type:'ox',q:'「焼く」調理法には直火焼き・オーブン焼き・フライパン焼きなど様々な方法がある。',a:true},
+],
+washoku:[
+  {type:'4',q:'「だし」を取るのに使う代表的な食材はどれか？',c:['豚骨と醤油','玉ねぎと人参','昆布と鰹節','鶏ガラと生姜'],a:2},
+  {type:'ox',q:'「一番だし」は昆布と鰹節から取る最初のだしで澄んだ上品な旨味がある。',a:true},
+  {type:'4',q:'「白和え」に使う主な食材はどれか？',c:['片栗粉','白玉粉','米粉','豆腐（白ごまなど）'],a:3},
+  {type:'ox',q:'「たたき」とは食材の表面だけ焼いて中を生に近い状態に保つ調理法だ。',a:true},
+  {type:'4',q:'「酢飯（すめし）」に欠かせない調味料はどれか？',c:['梅干しを潰したもの','酢・砂糖・塩を合わせた合わせ酢','昆布だし','醤油と砂糖'],a:1},
+  {type:'ox',q:'「味噌汁」の味噌は煮立てると風味が飛ぶため火を止めてから加えるのが基本だ。',a:true},
+  {type:'4',q:'「天ぷら」の衣をサクサクにするコツはどれか？',c:['高温で時間をかけて揚げること','冷水を使い混ぜすぎないこと','小麦粉を多めに入れること','卵黄だけを使うこと'],a:1},
+  {type:'ox',q:'「すき焼き」には割り下（醤油・砂糖・みりんなどを合わせたもの）を使う。',a:true},
+  {type:'4',q:'「煮物」で「照り」を出すためのポイントはどれか？',c:['仕上げにみりんや砂糖を加えて煮詰める','酢を加える','長時間弱火で煮続ける','塩を多く入れる'],a:0},
+  {type:'ox',q:'「おひたし」は野菜を茹でてだし醤油などに浸した料理だ。',a:true},
+  {type:'4',q:'「刺身のけん（剣）」として一般的に使われる野菜はどれか？',c:['キャベツ','レタス','大根（細切り）','キュウリ'],a:2},
+  {type:'ox',q:'「茶碗蒸し」は卵とだしを合わせて蒸した料理だ。',a:true},
+  {type:'4',q:'「みりん」の主な役割として正しいのはどれか？',c:['酸味を加える','甘みとつやを出し風味を加える','辛みを出す','食材を柔らかくする'],a:1},
+  {type:'ox',q:'「精進料理」は魚や肉を使わない植物性食材だけの料理だ。',a:true},
+  {type:'4',q:'「炊き込みご飯」に具材を入れるタイミングはどれか？',c:['米と一緒に最初から炊く','半分炊けた時点で加える','沸騰してから加える','炊き上がってから混ぜる'],a:0},
+  {type:'ox',q:'「切り干し大根」は大根を細切りにして天日干しにしたものだ。',a:true},
+  {type:'4',q:'「鍋料理」で使う「ポン酢」の「ポン」の語源はどれか？',c:['オランダ語のポンス（柑橘果汁）','ポンポンと弾けることから','語源は不明','ポンカンから'],a:0},
+  {type:'ox',q:'「和食」は2013年にユネスコの無形文化遺産に登録された。',a:true},
+  {type:'4',q:'「かつおのたたき」発祥の地として有名な都道府県はどこか？',c:['静岡県','高知県','宮城県','鹿児島県'],a:1},
+  {type:'ox',q:'「七味唐辛子」には唐辛子以外にも複数の香辛料が含まれている。',a:true},
+  {type:'4',q:'「焼き魚」でグリルに魚がくっつかないようにする方法はどれか？',c:['冷たいグリルに置いてから加熱する','魚に片栗粉をまぶす','グリルを予熱してから魚を置く','魚に小麦粉をまぶす'],a:2},
+  {type:'ox',q:'「きんぴらごぼう」はごぼうと人参を炒めて甘辛く味付けした料理だ。',a:true},
+  {type:'4',q:'「出汁巻き卵」が普通の卵焼きと異なる点はどれか？',c:['砂糖を多く加えて甘くする','白だしだけを使う','卵黄のみを使う','だし汁を卵液に加えて焼く'],a:3},
+  {type:'ox',q:'「おでん」は地域によって具や汁の味が異なる。',a:true},
+  {type:'4',q:'「醤油」の原材料として正しいのはどれか？',c:['大麦・ホップ・酵母・水','大豆・小麦・塩・麹','大豆・砂糖・塩・酢','米・麦・塩・酵母'],a:1},
+  {type:'ox',q:'「蒸し物」は水蒸気で加熱するため食材の栄養素が溶け出しにくい調理法だ。',a:true},
+  {type:'4',q:'「卵かけご飯」の基本的な食べ方で正しいのはどれか？',c:['冷ご飯に生卵を割り入れる','卵白のみを使う','温かいご飯に生卵を割り入れ醤油をかける','卵を完全に加熱してからのせる'],a:2},
+  {type:'ox',q:'「切れ目を入れる」下処理は火の通りをよくするためや味が染み込みやすくするために行う。',a:true},
+],
+western:[
+  {type:'4',q:'「ミートソース（ボロネーゼ）」に使う肉の種類はどれか？',c:['魚のすり身','牛ひき肉（豚の混合も多い）','豆腐','鶏ひき肉'],a:1},
+  {type:'ox',q:'「ペペロンチーノ」はオリーブオイル・唐辛子・にんにくをベースにしたパスタだ。',a:true},
+  {type:'4',q:'「フレンチドレッシング」の主な材料はどれか？',c:['油・酢・塩・こしょうなど','マヨネーズ・にんにく・レモン','ヨーグルト・ハーブ・塩','醤油・酢・ごま油'],a:0},
+  {type:'ox',q:'「カルボナーラ」の本格的なローマ式レシピでは生クリームを使わない。',a:true},
+  {type:'4',q:'「カルボナーラ」の正統レシピに必ず使う食材はどれか？',c:['卵（卵黄）とチーズ','生クリームと牛乳','トマトソースとバジル','ホワイトソースとバター'],a:0},
+  {type:'ox',q:'「パスタ」の適切な塩加減はお湯が「海水程度」の塩分（約1〜2%）が目安だ。',a:true},
+  {type:'4',q:'「ビーフシチュー」にとろみをつける方法として一般的なのはどれか？',c:['片栗粉でとろみをつける','コーンスターチを直接加える','デミグラスソースや小麦粉・バターのルーを使う','ゼラチンで固める'],a:2},
+  {type:'ox',q:'「ポタージュ」は野菜などをピューレ状にした濃厚なスープだ。',a:true},
+  {type:'4',q:'「ハンバーグ」のタネに「つなぎ」として加えるものはどれか？',c:['パン粉と卵','米粉と塩','片栗粉と醤油','小麦粉と牛乳'],a:0},
+  {type:'ox',q:'「オムレツ」は中身がとろとろの半熟状態が理想とされる。',a:true},
+  {type:'4',q:'「グラタン」という言葉の意味はどれか？',c:['表面に焦げ目をつけること（フランス語）','白ソースで煮込むこと','牛乳で作ること','チーズをたっぷりかけること'],a:0},
+  {type:'ox',q:'「ローストチキン」は鶏肉をオーブンで丸焼きにした料理だ。',a:true},
+  {type:'4',q:'「マルゲリータ」ピザの具材として正しいのはどれか？',c:['トマトソース・ツナ・玉ねぎ','ホワイトソース・ベーコン・きのこ','トマトソース・サラミ・オリーブ','トマトソース・モッツァレラ・バジル'],a:3},
+  {type:'ox',q:'「コンソメ」は肉や野菜から取った澄んだスープのことだ。',a:true},
+  {type:'4',q:'「エスカルゴ」とは何の料理か？',c:['タコを使ったイタリア料理','カタツムリを使ったフランス料理','ウニを使ったギリシャ料理','エビを使ったスペイン料理'],a:1},
+  {type:'ox',q:'「クリームパスタ」に使う「生クリーム」は動物性のほうがコクが出る。',a:true},
+  {type:'4',q:'「サーモンのムニエル」の「ムニエル」とはどんな調理法か？',c:['小麦粉をまぶしてバターで焼く調理法','魚をオーブンで焼く方法','魚を揚げる方法','魚を蒸してソースをかける方法'],a:0},
+  {type:'ox',q:'「パエリア」はスペイン発祥の米料理だ。',a:true},
+  {type:'4',q:'「ガスパチョ」とはどんな料理か？',c:['焼き野菜のサラダ','熱々の肉入りスープ','小麦粉と卵で作るクレープ状の食べ物','トマトや野菜を冷たく仕上げたスペインの冷製スープ'],a:3},
+  {type:'ox',q:'「バゲット」は外皮がパリパリで中がもちもちのフランスのパンだ。',a:true},
+  {type:'4',q:'「キッシュ」はどんな料理か？',c:['肉を詰めたパイ包み焼き','クリームで仕上げたポトフ','チーズとハムのサンドイッチ','卵と生クリームを使ったフランスのパイ生地のタルト'],a:3},
+  {type:'ox',q:'「ボルシチ」はウクライナ・ロシア発祥のビーツを使ったスープ料理だ。',a:true},
+  {type:'4',q:'「フォンデュ」とはどんな料理か？',c:['魚介を白ワインで蒸した料理','豚肉を塩漬けにしたハム料理','じゃがいもをチーズで和えた料理','チーズや油を溶かした鍋に食材をつけて食べるスイス発祥の料理'],a:3},
+  {type:'ox',q:'「クロワッサン」はフランス・オーストリア発祥の三日月形のパンだ。',a:true},
+  {type:'4',q:'「ラタトゥイユ」はどんな料理か？',c:['バターで仕上げたリゾット','南フランス発祥の野菜の煮込み料理','薄切り肉の炒め物','フランスのクリームシチュー'],a:1},
+  {type:'ox',q:'「スパゲッティ・アラビアータ」はトマトソースに唐辛子を加えた辛めのパスタだ。',a:true},
+  {type:'4',q:'「マカロニグラタン」の主なソースはどれか？',c:['デミグラスソース','バターソース','ベシャメルソース（ホワイトソース）','トマトソース'],a:2},
+  {type:'ox',q:'「フレンチトースト」は卵と牛乳に浸したパンをバターで焼いた料理だ。',a:true},
+],
+asian:[
+  {type:'4',q:'「麻婆豆腐」の主な調味料として欠かせないのはどれか？',c:['タマリンドペースト','コチュジャン','豆板醤（トウバンジャン）','ナンプラー'],a:2},
+  {type:'ox',q:'「チャーハン」は冷ご飯のほうがパラパラに仕上がりやすい。',a:true},
+  {type:'4',q:'「回鍋肉（ホイコーロー）」の主な食材はどれか？',c:['エビとアスパラガス','豚バラ肉とキャベツ','牛肉と白菜','鶏肉とピーマン'],a:1},
+  {type:'ox',q:'「餃子」を水餃子・焼き餃子・蒸し餃子など複数の調理法で食べる文化がある。',a:true},
+  {type:'4',q:'「ビビンバ」はどの国の料理か？',c:['中国','タイ','ベトナム','韓国'],a:3},
+  {type:'ox',q:'「ナンプラー」はタイの魚醤（さかなじょうゆ）だ。',a:true},
+  {type:'4',q:'「ターメリック」の特徴的な色はどれか？',c:['鮮やかな黄色','紫色','緑色','赤色'],a:0},
+  {type:'ox',q:'「パッタイ」はタイの代表的な炒め米麺料理だ。',a:true},
+  {type:'4',q:'「コチュジャン」はどの国の調味料か？',c:['タイ','中国','インド','韓国'],a:3},
+  {type:'ox',q:'「フォー（Pho）」はベトナム発祥の米麺のスープ料理だ。',a:true},
+  {type:'4',q:'「チヂミ」はどの国の料理か？',c:['中国','タイ','日本','韓国'],a:3},
+  {type:'ox',q:'「コリアンダー（パクチー）」は独特の香りを持つハーブでアジア料理によく使われる。',a:true},
+  {type:'4',q:'「八宝菜（はっぽうさい）」とはどんな料理か？',c:['8種類の豆を煮た料理','8分間で作る時短料理','8人前で作る宴会料理','多種の具材を炒めてとろみをつけた中華料理'],a:3},
+  {type:'ox',q:'「キムチ」は韓国の発酵食品で白菜以外にも様々な野菜で作られる。',a:true},
+  {type:'4',q:'「エビチリ」に使う辛い調味料はどれか？',c:['わさび','豆板醤（トウバンジャン）','タバスコ','七味唐辛子'],a:1},
+  {type:'ox',q:'「焼売（シュウマイ）」は豚ひき肉と玉ねぎなどを小麦粉の皮で包んで蒸した料理だ。',a:true},
+  {type:'4',q:'「ガパオライス」はどの国の料理か？',c:['インドネシア','ベトナム','タイ','フィリピン'],a:2},
+  {type:'ox',q:'「ラクサ」はシンガポールやマレーシアのスパイシーなスープ麺料理だ。',a:true},
+  {type:'4',q:'「担担麺（タンタンメン）」発祥の地として有名な中国の地方はどこか？',c:['四川省','北京','広東省','上海'],a:0},
+  {type:'ox',q:'「テンペ」はインドネシア発祥の大豆発酵食品だ。',a:true},
+  {type:'4',q:'「カオマンガイ」はどんな料理か？',c:['ベトナムの炒め飯','タイの鶏肉と鶏だし炊きご飯のセット','インドのスパイスライス','中国の蒸し鶏丼'],a:1},
+  {type:'ox',q:'「五香粉（ウーシャンフェン）」は中国料理に使われるミックススパイスだ。',a:true},
+  {type:'4',q:'「バインミー」はどの国の料理か？',c:['ベトナム','タイ','カンボジア','ミャンマー'],a:0},
+  {type:'ox',q:'「タイカレー」はナンプラーやハーブを使いインドカレーとは異なる風味がある。',a:true},
+  {type:'4',q:'「肉まん」の皮の膨らみを出すために使う材料はどれか？',c:['重曹のみ','ベーキングパウダーやイースト（発酵）','小麦粉と砂糖のみ','米粉のみ'],a:1},
+  {type:'ox',q:'「餃子」の皮は中国式（水餃子）は厚めで日本式（焼き餃子）は薄めが多い。',a:true},
+  {type:'4',q:'「チャーシュー」の作り方として正しいのはどれか？',c:['豚肉を揚げてタレに漬け込む','豚肉を蒸してから炙る','豚バラや豚肩肉を醤油・みりん等のタレで煮るか焼く','豚肉を塩のみで長時間燻製する'],a:2},
+  {type:'ox',q:'「インドのナン」はタンドール（炭火窯）でイースト発酵生地を焼いたパンだ。',a:true},
+],
+seasoning:[
+  {type:'4',q:'「うまみ成分」として代表的なものはどれか？',c:['クエン酸・酒石酸・乳酸','カプサイシン・ピペリン','グルタミン酸・イノシン酸・グアニル酸','サッカリン・アスパルテーム'],a:2},
+  {type:'ox',q:'「バルサミコ酢」はイタリアのモデナなどで作られる長期熟成された酢だ。',a:true},
+  {type:'4',q:'「トマトの旨味成分」として多く含まれるのはどれか？',c:['コハク酸','グルタミン酸','イノシン酸','グアニル酸'],a:1},
+  {type:'ox',q:'「みりん風調味料」と「本みりん」は原料・製法が異なる別物だ。',a:true},
+  {type:'4',q:'「オリーブオイル」の「エクストラバージン」の特徴はどれか？',c:['加熱処理して安定させたもの','各種オイルをブレンドしたもの','二回搾ったもの','化学処理なしの一番搾りで酸度が低い最高品質'],a:3},
+  {type:'ox',q:'「胡椒（こしょう）」は黒・白・赤・グリーンなど熟度や加工方法で種類が異なる。',a:true},
+  {type:'4',q:'「酒（料理酒）」を料理に使う主な目的はどれか？',c:['臭み消し・うまみ追加・食材を柔らかくする','色をつける','酸味を加える','辛みを加える'],a:0},
+  {type:'ox',q:'「クミン」はカレーに欠かせないスパイスのひとつで独特のスモーキーな香りがある。',a:true},
+  {type:'4',q:'「ごま油」の特徴として正しいのはどれか？',c:['冷やすと固まる性質がある','無味無臭で揚げ物に最適','水と混ざりやすい','香りが強く加熱より仕上げに使うことが多い'],a:3},
+  {type:'ox',q:'「豆腐」の原料は大豆で豆乳に凝固剤を加えて作る。',a:true},
+  {type:'4',q:'「昆布だし」の旨味成分は主に何か？',c:['イノシン酸','グルタミン酸','グアニル酸','コハク酸'],a:1},
+  {type:'ox',q:'「山椒（さんしょう）」は日本独特のスパイスでうなぎや麻婆豆腐などに使われる。',a:true},
+  {type:'4',q:'「塩麹（しおこうじ）」の特徴はどれか？',c:['塩水に昆布を漬けたもの','米麹と塩を発酵させたもので食材を柔らかくしうまみを増す','塩と麦を乾燥させたもの','醤油を薄めて塩を加えたもの'],a:1},
+  {type:'ox',q:'「本わさび」と「西洋わさび（ホースラディッシュ）」は全くの別物だ。',a:true},
+  {type:'4',q:'「砂糖」を料理に加えるとどんな効果があるか？',c:['甘みを加えるだけでなく食材を柔らかくし保存性を高める','辛みを和らげるだけ','酸味を中和するだけ','色をつけるだけ'],a:0},
+  {type:'ox',q:'「パルミジャーノ・レッジャーノ」はイタリアの代表的なハードタイプのチーズだ。',a:true},
+  {type:'4',q:'「ニンニク」に含まれる辛み・香り成分はどれか？',c:['シネオール','ピペリン','アリシン','カプサイシン'],a:2},
+  {type:'ox',q:'「オイスターソース」とは牡蠣のエキスをベースにした中華調味料だ。',a:true},
+  {type:'4',q:'「チーズ」は大きく分けて何タイプに分類されるか？',c:['甘い・辛い・酸っぱいの3種','原産国別の2種','フレッシュ・白カビ・青カビ・ウォッシュ・ハードなど','牛・羊・山羊の3種だけ'],a:2},
+  {type:'ox',q:'「ベーキングパウダー」は重曹（炭酸水素ナトリウム）を主成分とした膨らし粉だ。',a:true},
+  {type:'4',q:'「豆板醤」に含まれる辛み成分はどれか？',c:['山椒（サンショオール）','からし（シニグリン）','唐辛子（カプサイシン）','胡椒（ピペリン）'],a:2},
+  {type:'ox',q:'「醤油」には濃口・薄口・たまり・再仕込み・白醤油など様々な種類がある。',a:true},
+  {type:'4',q:'「カルダモン」の特徴として正しいのはどれか？',c:['爽やかで甘い独特の香りを持つスパイス','魚の臭みを消すスパイス','強烈な辛みのあるスパイス','黄色い色素を持つスパイス'],a:0},
+  {type:'ox',q:'「白だし」は薄口醤油とだしを合わせた調味料で色が薄いのが特徴だ。',a:true},
+  {type:'4',q:'「シナモン」の主な使い方として適切なのはどれか？',c:['お菓子・ホットドリンク・カレーなどに香りづけとして使う','揚げ物の油として使う','刺身のわさびの代わりに使う','すべての料理のメインの塩代わりに使う'],a:0},
+  {type:'ox',q:'「ごま」は白・黒・金の種類があり栄養価が高い食材だ。',a:true},
+  {type:'4',q:'「米酢」「黒酢」「りんご酢」「バルサミコ酢」の共通点はどれか？',c:['いずれも酢酸を含む発酵調味料','いずれも日本で生産される','いずれも色が無色透明','いずれも米を原料とする'],a:0},
+  {type:'ox',q:'「太白ごま油」は白炒りごまから低温で搾ったもので香りが少なく料理に使いやすい。',a:true},
+],
+sweets:[
+  {type:'4',q:'「カスタードクリーム」の主な材料はどれか？',c:['クリームチーズ・砂糖・レモン','バター・砂糖・粉砂糖','卵・牛乳・砂糖・小麦粉（またはコーンスターチ）','生クリーム・砂糖のみ'],a:2},
+  {type:'ox',q:'「メレンゲ」は卵白を砂糖と一緒に泡立てたものだ。',a:true},
+  {type:'4',q:'「スポンジケーキ」をふっくらさせるための重要なポイントはどれか？',c:['冷たい卵を使うこと','小麦粉を多めにすること','バターを大量に入れること','卵をしっかり泡立てること'],a:3},
+  {type:'ox',q:'「ガナッシュ」はチョコレートと生クリームを合わせたクリームだ。',a:true},
+  {type:'4',q:'「タルト」のサクサクした生地を作るコツはどれか？',c:['電子レンジで仕上げること','バターを冷たい状態で使いさっくり混ぜること','卵を多く入れること','バターを完全に溶かしてから使うこと'],a:1},
+  {type:'ox',q:'「ショートケーキ」に使われる「生クリーム」は動物性のほうがコクがある。',a:true},
+  {type:'4',q:'「プリン（プディング）」の固まる仕組みはどれか？',c:['寒天のみで固まるため','ゼラチンのみで固まるため','砂糖が結晶化するため','卵のタンパク質が熱で凝固するため'],a:3},
+  {type:'ox',q:'「クレームブリュレ」は表面の砂糖をバーナーなどで焦がして作るフランスのデザートだ。',a:true},
+  {type:'4',q:'「マカロン」はどんなお菓子か？',c:['チョコレートでコーティングしたナッツ菓子','砂糖と卵白を煮詰めて作ったキャンディ','バターとシュガーで作ったドロップクッキー','メレンゲとアーモンドパウダーで作った生地でクリームを挟んだフランス菓子'],a:3},
+  {type:'ox',q:'「ティラミス」はマスカルポーネチーズを使ったイタリアのデザートだ。',a:true},
+  {type:'4',q:'「パウンドケーキ」の名前の由来はどれか？',c:['ポンド（英国）で生まれたから','重さがちょうど1ポンドになるから','型が四角いポンド型だから','バター・砂糖・卵・小麦粉をそれぞれ1ポンドずつ使う古典レシピから'],a:3},
+  {type:'ox',q:'「シュークリーム」のシュー生地は生地中の水分が蒸気になって膨らむ。',a:true},
+  {type:'4',q:'「ブラウニー」はどんなお菓子か？',c:['チョコレートクリームのタルト','チョコレートを使ったアメリカ発祥の濃厚なケーキ','クッキーの一種','フランスの軽いムースケーキ'],a:1},
+  {type:'ox',q:'「和菓子」の基本的な材料は小豆・砂糖・寒天・米粉・白玉粉など植物性素材だ。',a:true},
+  {type:'4',q:'「どら焼き」はどんなお菓子か？',c:['もち米を使った和菓子','白玉粉の皮に餡を包んだ和菓子','2枚の生地（小麦粉・卵・砂糖で作る）であんこを挟んだ和菓子','羊羹の薄いもの'],a:2},
+  {type:'ox',q:'「クリームチーズ」を使うデザートの代表格にニューヨークチーズケーキがある。',a:true},
+  {type:'4',q:'「ゼラチン」と「寒天」の違いとして正しいのはどれか？',c:['どちらも同じ植物性素材','ゼラチンは動物由来・寒天は海藻由来で融点も異なる','ゼラチンは固まらず寒天は固まる','寒天は冷やさなくても固まる'],a:1},
+  {type:'ox',q:'「大福餅」の外側の白い部分はもち米（餅粉や白玉粉）で作られる。',a:true},
+  {type:'4',q:'「カヌレ」の特徴はどれか？',c:['サクサクのクッキー状','外側も中も同じ柔らかい食感','外側がカリカリで中がもちもちのフランスのお菓子','全体がふわふわのスポンジ状'],a:2},
+  {type:'ox',q:'「フィナンシェ」の生地には焦がしバター（ブールノワゼット）が使われる。',a:true},
+  {type:'4',q:'「チーズケーキ」の種類で「スフレタイプ」の特徴はどれか？',c:['卵白のメレンゲを加えてふわっと焼き上げる','冷やして固めるため焼かない','クリームチーズを生のまま使う','固めでねっとりとした食感'],a:0},
+  {type:'ox',q:'「桜餅（さくらもち）」には塩漬けにした桜の葉を巻いて食べることがある。',a:true},
+  {type:'4',q:'「ミルフィーユ」の「ミル」と「フィーユ」の意味はどれか？',c:['ミルクのフランス語','千（ミル）の葉（フィーユ）→パイ生地の層を表すフランス語','ミルクと小麦粉の合成語','作者の名前'],a:1},
+  {type:'ox',q:'「わらび餅」の原料は本来ワラビのでんぷんだ。',a:true},
+  {type:'4',q:'「バウムクーヘン」の「バウム」とはドイツ語で何という意味か？',c:['木（年輪のような断面から）','焼き菓子','丸い形','バター'],a:0},
+  {type:'ox',q:'「モンブラン」はマロン（栗）のクリームを使ったケーキで名前はアルプスの最高峰から来ている。',a:true},
+],
+};
+let currentGenre=null,questions=[],qIndex=0,score=0,correctCount=0,wrongCount=0;
+let timeLeft=120,timer=null,answered=false,wrongAnswers=[],playerName='';
+let currentRankingGenre=null;
+function shuffle(arr){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo(0,0);}
+function showToast(msg,d=2500){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),d);}
+function buildGenreCards(){
+  const grid=document.getElementById('genres-grid');
+  grid.innerHTML=GENRES.map(g=>`<div class="genre-card" onclick="selectGenre('${g.id}')"><div class="genre-accent" style="background:${g.color};"></div><span class="genre-icon">${g.icon}</span><div class="genre-name">${g.name}</div><div class="genre-desc">${g.desc}</div><div class="genre-count">全${DB[g.id].length}問収録 ／ 10問ランダム出題</div><span class="genre-start">▶ START</span></div>`).join('');
+}
+function selectGenre(id){
+  currentGenre=GENRES.find(g=>g.id===id);
+  document.getElementById('intro-icon').textContent=currentGenre.icon;
+  document.getElementById('intro-name').textContent=currentGenre.name;
+  document.getElementById('intro-desc').textContent=currentGenre.desc;
+  if(window.TomyStamp){const saved=TomyStamp.getPlayer();const inp=document.getElementById('name-input');if(saved&&!inp.value)inp.value=saved;}
+  showScreen('screen-intro');
+}
+function startGame(){
+  playerName=document.getElementById('name-input').value.trim()||'ゲスト';
+  if(window.TomyStamp&&playerName!=='ゲスト')TomyStamp.setPlayer(playerName);
+  questions=shuffle(DB[currentGenre.id]).slice(0,10);
+  qIndex=0;score=0;correctCount=0;wrongCount=0;wrongAnswers=[];
+  showScreen('screen-quiz');showQuestion();startTimer();
+}
+function retryGame(){showScreen('screen-intro');}
+function startTimer(){clearInterval(timer);timeLeft=120;updateTimerDisplay();timer=setInterval(()=>{timeLeft--;updateTimerDisplay();if(timeLeft<=0){clearInterval(timer);endGame();}},1000);}
+function updateTimerDisplay(){const el=document.getElementById('quiz-timer');el.textContent=timeLeft;el.className='quiz-timer'+(timeLeft<=10?' danger':'');}
+function showQuestion(){
+  const q=questions[qIndex];answered=false;
+  document.getElementById('quiz-qnum').textContent=`Q${qIndex+1} / 10`;
+  document.getElementById('quiz-progress-fill').style.width=`${(qIndex/10)*100}%`;
+  document.getElementById('quiz-score').textContent=`${score} pt`;
+  document.getElementById('feedback-bar').className='feedback-bar';
+  document.getElementById('feedback-bar').textContent='';
+  document.getElementById('next-btn').className='next-btn';
+  if(q.type==='4'){
+    document.getElementById('quiz-type-badge').textContent='4択';
+    document.getElementById('quiz-type-badge').className='quiz-type-badge type-4';
+    document.getElementById('quiz-q').textContent=q.q;
+    const lb=['A','B','C','D'];
+    document.getElementById('quiz-choices').innerHTML=q.c.map((c,i)=>`<button class="choice-btn" onclick="answer4(${i})"><span class="choice-label">${lb[i]}</span>${c}</button>`).join('');
+  }else{
+    document.getElementById('quiz-type-badge').textContent='○×';
+    document.getElementById('quiz-type-badge').className='quiz-type-badge type-ox';
+    document.getElementById('quiz-q').textContent=q.q;
+    document.getElementById('quiz-choices').innerHTML=`<div class="ox-choices"><button class="ox-btn" onclick="answerOX(true)">⭕<span>正しい</span></button><button class="ox-btn" onclick="answerOX(false)">❌<span>誤り</span></button></div>`;
+  }
+}
+function answer4(idx){if(answered)return;answered=true;const q=questions[qIndex];const btns=document.querySelectorAll('.choice-btn');btns.forEach(b=>b.disabled=true);btns[q.a].classList.add('correct');if(idx!==q.a)btns[idx].classList.add('wrong');processAnswer(idx===q.a,q.c[q.a],q.q);}
+function answerOX(val){if(answered)return;answered=true;const q=questions[qIndex];const btns=document.querySelectorAll('.ox-btn');btns.forEach(b=>b.disabled=true);btns[q.a?0:1].classList.add('correct');if(val!==q.a)btns[val?0:1].classList.add('wrong');processAnswer(val===q.a,q.a?'○（正しい）':'×（誤り）',q.q);}
+function processAnswer(isCorrect,correctAns,qText){
+  const fb=document.getElementById('feedback-bar');
+  if(isCorrect){score+=10;correctCount++;timeLeft=Math.min(timeLeft+5,999);fb.textContent='✅ 正解！ ＋5秒';fb.className='feedback-bar ok show';}
+  else{wrongCount++;timeLeft=Math.max(timeLeft-5,0);fb.textContent=`❌ 正解は「${correctAns}」（−5秒）`;fb.className='feedback-bar ng show';wrongAnswers.push({q:qText,a:correctAns});}
+  updateTimerDisplay();document.getElementById('next-btn').className='next-btn show';
+}
+function nextQuestion(){qIndex++;if(qIndex>=10){clearInterval(timer);endGame();}else{showQuestion();}}
+function endGame(){
+  clearInterval(timer);
+  const bonus=Math.max(timeLeft,0),total=score+bonus;
+  const medal=correctCount>=9?'🥇':correctCount>=7?'🥈':correctCount>=5?'🥉':'😅';
+  document.getElementById('result-genre').textContent=currentGenre.icon+' '+currentGenre.name;
+  document.getElementById('result-score').textContent=total;
+  document.getElementById('result-medal').textContent=medal;
+  document.getElementById('result-correct').textContent=correctCount;
+  document.getElementById('result-wrong').textContent=wrongCount;
+  document.getElementById('result-bonus').textContent='+'+bonus;
+  const ws=document.getElementById('wrong-section');
+  if(wrongAnswers.length>0){ws.innerHTML=`<div class="wrong-label">// ❌ 間違えた問題（${wrongAnswers.length}問）</div>`+wrongAnswers.map((w,i)=>`<div class="wrong-item"><div class="wrong-item-num">問${i+1}</div><div class="wrong-item-q">${w.q}</div><div class="wrong-item-ans"><span class="wrong-item-ans-label">正解</span><span class="wrong-item-ans-text">${w.a}</span></div></div>`).join('');}
+  else{ws.innerHTML='<div style="text-align:center;padding:20px;font-family:\'Share Tech Mono\',monospace;font-size:12px;color:var(--yellow3);">🎉 全問正解！</div>';}
+  saveRanking(currentGenre.id,playerName,total,correctCount);
+  if(window.TomyStamp&&playerName!=='ゲスト'){TomyStamp.send('cooking-quiz',currentGenre.name,correctCount).then(r=>{if(r.ok)showToast('⭐ スタンプ獲得！ランキングに反映されます');});}
+  showScreen('screen-result');
+}
+const LS_KEY='cooking_quiz_ranking';
+function saveRanking(gId,name,sc,correct){const data=JSON.parse(localStorage.getItem(LS_KEY)||'{}');if(!data[gId])data[gId]=[];data[gId].push({name,score:sc,correct,date:new Date().toLocaleDateString('ja-JP')});data[gId].sort((a,b)=>b.score-a.score);data[gId]=data[gId].slice(0,20);localStorage.setItem(LS_KEY,JSON.stringify(data));}
+function showRanking(){const tabs=document.getElementById('ranking-tabs');tabs.innerHTML=GENRES.map(g=>`<button class="ranking-tab" onclick="switchRankingTab('${g.id}',this)">${g.icon} ${g.name}</button>`).join('');showScreen('screen-ranking');switchRankingTab(GENRES[0].id,tabs.querySelector('.ranking-tab'));}
+function switchRankingTab(id,btn){document.querySelectorAll('.ranking-tab').forEach(t=>t.classList.remove('active'));btn.classList.add('active');currentRankingGenre=id;renderRanking(id);}
+function renderRanking(id){const data=JSON.parse(localStorage.getItem(LS_KEY)||'{}');const rows=data[id]||[];const list=document.getElementById('ranking-list');if(!rows.length){list.innerHTML='<div class="ranking-empty">// まだ記録がありません</div>';return;}list.innerHTML=rows.map((r,i)=>{const pos=i+1,pc=pos===1?'gold':pos===2?'silver':pos===3?'bronze':'';const rc=pos===1?'top1':pos===2?'top2':pos===3?'top3':'';return `<div class="ranking-row ${rc}"><span class="ranking-pos ${pc}">${pos}</span><span class="ranking-name">${r.name}</span><span style="font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--text3);">${r.correct}/10</span><span class="ranking-score">${r.score}</span><span class="ranking-date">${r.date}</span></div>`;}).join('');}
+function deleteRanking(){if(!currentRankingGenre)return;if(!confirm(`「${GENRES.find(g=>g.id===currentRankingGenre)?.name}」の記録を削除しますか？`))return;const data=JSON.parse(localStorage.getItem(LS_KEY)||'{}');delete data[currentRankingGenre];localStorage.setItem(LS_KEY,JSON.stringify(data));renderRanking(currentRankingGenre);}
+buildGenreCards();
+</script>
+</body>
+</html>
