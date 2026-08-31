@@ -183,6 +183,25 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 .ao-next{width:100%;padding:14px;background:var(--yellow);color:#fff;font-family:'Zen Kaku Gothic New',sans-serif;font-weight:900;font-size:16px;border:none;border-radius:8px;cursor:pointer;transition:background 0.15s;}
 .ao-next:active{transform:scale(0.98);}
 @media(hover:hover) and (pointer:fine){.ao-next:hover{background:var(--yellow2);}}
+
+  /* ===== 学習メニュー ===== */
+  .study-cta{margin:0 0 20px;text-align:center;}
+  .study-btn{width:100%;max-width:520px;padding:14px 18px;background:linear-gradient(180deg,var(--yellow2),var(--yellow));color:#1a1106;font-weight:900;font-size:15px;border:none;border-radius:6px;cursor:pointer;letter-spacing:.03em;box-shadow:0 6px 18px rgba(234,179,8,.25);transition:filter .15s,transform .1s;}
+  .study-btn:hover{filter:brightness(1.06);}
+  .study-btn:active{transform:scale(.99);}
+  .study-wrap{max-width:760px;margin:0 auto;padding:32px 20px 72px;}
+  .study-head{text-align:center;margin-bottom:22px;}
+  .study-h1{font-family:'Zen Kaku Gothic New',sans-serif;font-size:26px;font-weight:900;margin:6px 0 8px;color:var(--text);}
+  .study-lede{color:var(--text2);font-size:14px;line-height:1.7;margin:0;}
+  .study-detail-head{display:flex;align-items:center;gap:12px;justify-content:center;text-align:center;margin:8px 0 18px;}
+  .study-detail-icon{font-size:40px;line-height:1;}
+  .study-detail-name{font-size:22px;font-weight:900;}
+  .study-intro{background:linear-gradient(135deg,rgba(234,179,8,.12),rgba(234,88,12,.07));border:1px solid var(--border);border-radius:8px;padding:16px 18px;margin:0 0 16px;font-size:14px;line-height:1.85;color:var(--text);}
+  .lpoint{background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--yellow);border-radius:6px;padding:14px 16px;margin-bottom:12px;}
+  .lpoint .lh{display:flex;align-items:flex-start;gap:9px;font-weight:900;font-size:15px;color:var(--yellow3);line-height:1.5;}
+  .lpoint .lh .no{flex:none;min-width:24px;height:24px;border-radius:50%;background:var(--yellow);color:#1a1106;font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:900;}
+  .lpoint .lb{margin-top:8px;font-size:14px;line-height:1.85;color:var(--text2);}
+  .study-actions{margin-top:20px;display:flex;flex-direction:column;gap:10px;max-width:520px;margin-left:auto;margin-right:auto;}
 </style>
 </head>
 <body>
@@ -196,6 +215,7 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
   <div class="genres-wrap">
     <div class="genres-label">// ジャンルを選んでスタート</div>
     <div class="genres-hint">👆 カードをクリックするとすぐに始められます</div>
+    <div class="study-cta"><button class="study-btn" onclick="openStudy()">📖 学習メニュー（概要と解説を読む）</button></div>
     <div class="genres-grid" id="genres-grid"></div>
     <div class="ranking-btn-wrap"><button class="ranking-btn" onclick="showRanking()">🏆 スコアランキングを見る</button></div>
   </div>
@@ -263,6 +283,34 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
     <button class="ao-next" onclick="nextQuestion()">次の問題へ →</button>
   </div>
 </div>
+<!-- ===== STUDY (list) ===== -->
+<div id="screen-study" class="screen">
+  <div class="study-wrap">
+    <div class="study-head">
+      <div class="top-eyebrow">Study · 学習メニュー</div>
+      <h2 class="study-h1">📖 料理を学ぶ</h2>
+      <p class="study-lede">ジャンルを選んで、概要と解説を読もう。読んでから挑戦すると高得点をねらえます。</p>
+    </div>
+    <div class="genres-grid" id="study-grid"></div>
+    <div class="ranking-btn-wrap"><button class="ranking-btn" onclick="showScreen('screen-top')">← トップへ戻る</button></div>
+  </div>
+</div>
+
+<!-- ===== STUDY (detail) ===== -->
+<div id="screen-studyDetail" class="screen">
+  <div class="study-wrap">
+    <div class="study-detail-head">
+      <span class="study-detail-icon" id="study-icon">🔪</span>
+      <div class="study-detail-name" id="study-name">ジャンル</div>
+    </div>
+    <div id="study-body"></div>
+    <div class="study-actions">
+      <button class="start-btn" id="study-quiz-btn">🎯 このジャンルのクイズに挑戦</button>
+      <button class="back-link" onclick="openStudy()">← 学習メニューへ戻る</button>
+    </div>
+  </div>
+</div>
+
 <div id="toast"></div>
 <a class="portal-fixed-btn" href="https://pecpec37-gift.github.io/portal/">← とみやんのゲームランド</a>
 <script>
@@ -633,7 +681,37 @@ function showRanking(){const tabs=document.getElementById('ranking-tabs');tabs.i
 function switchRankingTab(id,btn){document.querySelectorAll('.ranking-tab').forEach(t=>t.classList.remove('active'));btn.classList.add('active');currentRankingGenre=id;renderRanking(id);}
 function renderRanking(id){const data=JSON.parse(localStorage.getItem(LS_KEY)||'{}');const rows=data[id]||[];const list=document.getElementById('ranking-list');if(!rows.length){list.innerHTML='<div class="ranking-empty">// まだ記録がありません</div>';return;}list.innerHTML=rows.map((r,i)=>{const pos=i+1,pc=pos===1?'gold':pos===2?'silver':pos===3?'bronze':'';const rc=pos===1?'top1':pos===2?'top2':pos===3?'top3':'';return `<div class="ranking-row ${rc}"><span class="ranking-pos ${pc}">${pos}</span><span class="ranking-name">${r.name}</span><span style="font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--text3);">${r.correct}/10</span><span class="ranking-score">${r.score}</span><span class="ranking-date">${r.date}</span></div>`;}).join('');}
 function deleteRanking(){if(!currentRankingGenre)return;if(!confirm(`「${GENRES.find(g=>g.id===currentRankingGenre)?.name}」の記録を削除しますか？`))return;const data=JSON.parse(localStorage.getItem(LS_KEY)||'{}');delete data[currentRankingGenre];localStorage.setItem(LS_KEY,JSON.stringify(data));renderRanking(currentRankingGenre);}
+
+// ===== 学習メニュー =====
+const STUDY = {"technique": {"intro": "切る・焼く・煮る・揚げるといった調理の基本技術と用語を押さえると、レシピの理解がぐっと深まります。火加減や下処理のコツもあわせて身につけましょう。", "points": [{"h": "切り方の基本", "b": "みじん切りは食材を細かく刻む切り方。千切りよりさらに細いのが糸切りです。用途に応じてスライサー（マンドリン）で均一な薄切りにするなど、切り方が仕上がりを左右します。"}, {"h": "火加減と加熱法", "b": "弱火は炎が鍋底に軽く当たる程度、強火は全体に大きく当たる状態。湯煎は容器をお湯に入れて間接的に加熱する方法です。蒸す・焼く・炒める・揚げるなど、加熱法で食感が変わります。"}, {"h": "下処理のワザ", "b": "下茹で、ブランチング（短時間茹でて冷水に取る）、霜降り（熱湯をかけて表面を白くする）、面取り（角を削って煮崩れを防ぐ）など、ひと手間で仕上がりが大きく向上します。"}, {"h": "煮る・和える", "b": "「煮る」は調味料入りの煮汁で調理すること（茹でるとの違い）。落し蓋で煮汁を対流させ、均一に味を含ませます。「和える」は食材と調味料を混ぜ合わせること。「煮詰める」と水分が減り味が濃くなります。"}, {"h": "洋の技法", "b": "ルーは小麦粉をバターで炒めたもの（とろみのもと）。乳化（エマルジョン）は水と油が混ざった状態。フランベはアルコールに火をつける技法。アルデンテはパスタの芯が少し残る茹で加減です。"}, {"h": "味つけの順番", "b": "調味料を入れる順は「さしすせそ」＝砂糖・塩・酢・醤油・味噌。砂糖は染み込みにくいので先に、香りが飛びやすい醤油や味噌は後に、が基本です。"}, {"h": "揚げ物のコツ", "b": "二度揚げは、表面をカリッとさせつつ中までしっかり火を通すための技法。揚げ物の油切りや食材の水気取りにはペーパータオルが便利です。"}]}, "washoku": {"intro": "だし・醤油・みりんを軸にした和食は、2013年にユネスコ無形文化遺産に登録されました。素材の持ち味を活かす技法や、調味料の役割を学びましょう。", "points": [{"h": "だしが基本", "b": "和食の土台は「だし」。代表は昆布と鰹節です。最初に取る澄んだ上品なだしが「一番だし」。だしのうまみが、和食のやさしい味わいを支えています。"}, {"h": "主要な調味料", "b": "醤油の原材料は大豆・小麦・塩・麹。みりんは甘みとつや・風味を加えます。醤油には濃口・薄口・たまり・白醤油など、みりんにも「本みりん」と「みりん風調味料」の違いがあります。"}, {"h": "定番の技法", "b": "酢飯は酢・砂糖・塩の合わせ酢で作る。味噌汁の味噌は煮立てると風味が飛ぶので火を止めてから加えます。天ぷらは冷水で軽く混ぜるとサクサクに。煮物は仕上げにみりん・砂糖で「照り」を出します。"}, {"h": "定番料理", "b": "おひたし（茹で野菜をだし醤油に浸す）、白和え（豆腐で和える）、きんぴらごぼう（甘辛炒め）、出汁巻き卵（卵液にだしを加えて焼く）など。刺身の「けん」には細切り大根が使われます。"}, {"h": "ご飯もの", "b": "炊き込みご飯は具材を米と一緒に最初から炊く。卵かけご飯は温かいご飯に生卵と醤油。精進料理は魚・肉を使わない植物性の料理です。"}, {"h": "薬味・語源", "b": "七味唐辛子は唐辛子など7種を合わせたもの。鍋の「ポン酢」の“ポン”は、オランダ語で柑橘果汁を指す「ポンス」が語源とされます。"}, {"h": "郷土と文化", "b": "かつおのたたきは高知県が有名。おでんは地域によって具材も味付けもさまざまです。蒸し物は、栄養素が溶け出しにくい調理法とされます。"}]}, "western": {"intro": "パスタ・ソース・フランス料理など、洋食の定番を整理します。名前の由来や本格レシピのポイントを知ると、作るのも食べるのも一段と楽しくなります。", "points": [{"h": "パスタの基本", "b": "茹でる湯は「海水程度」（塩分およそ1〜2%）が目安。ペペロンチーノは唐辛子とにんにく・オイルのシンプルな味。アラビアータはトマト＋唐辛子の辛口。ボロネーゼ（ミートソース）は牛ひき肉が主役です。"}, {"h": "カルボナーラの正統", "b": "本格ローマ式は生クリームを使わず、卵（卵黄）とチーズで作ります。日本で広まったクリーム版とは別物。ムニエルは、小麦粉をまぶしてバターで焼く調理法です。"}, {"h": "4つの基本ソース", "b": "ベシャメル（ホワイトソース＝グラタン・マカロニ）、デミグラス（ビーフシチュー）、トマトソース、フレンチドレッシング（油・酢・塩こしょう）など。ソースを知ると料理の幅が広がります。"}, {"h": "フランス料理の言葉", "b": "グラタンは「表面に焦げ目をつける」の意。エスカルゴはカタツムリ料理、キッシュは卵と生クリームのパイ、コンソメは澄んだスープ。用語の意味を知ると理解が深まります。"}, {"h": "卵・肉料理", "b": "オムレツは中身とろとろの半熟が理想。ハンバーグのつなぎはパン粉と卵。ローストチキンは鶏肉を焼き上げた料理です。"}, {"h": "ヨーロッパの料理", "b": "ピザのマルゲリータはトマト・モッツァレラ・バジル。パエリアはスペインの米料理。ガスパチョ（スペインの冷製スープ）、ラタトゥイユ（南仏の野菜煮込み）、ボルシチ（ビーツのスープ）、フォンデュ（スイス）など。"}, {"h": "パンと粉もの", "b": "バゲットはシンプルなフランスパン、クロワッサンは発酵させた層状の生地。フレンチトーストは、卵液に浸して焼く料理です。"}]}, "asian": {"intro": "中華をはじめ、韓国・タイ・ベトナムなどアジアの料理と調味料を整理します。辛味や発酵、香草の使い方に、各国の個性がよく表れます。", "points": [{"h": "中華と辛味調味料", "b": "麻婆豆腐・エビチリに欠かせないのが豆板醤（唐辛子由来の辛味＝カプサイシン）。回鍋肉は豚バラとキャベツ、八宝菜は多種の具材を炒めてとろみをつけた料理。担担麺は四川省が有名です。"}, {"h": "ご飯・点心", "b": "チャーハンは冷ご飯だとパラパラに。餃子は水・焼き・蒸しと多彩で、皮は中国式（水餃子）が厚め・日本式（焼き）が薄め。焼売は皮で包んで蒸す点心。肉まんはイースト等で発酵させて皮を膨らませます。"}, {"h": "韓国料理", "b": "ビビンバ・チヂミ・キムチ（白菜以外の野菜でも作る発酵食品）は韓国。辛味調味料のコチュジャンも韓国のものです。発酵と辛味が食文化の特徴です。"}, {"h": "東南アジア", "b": "タイのパッタイ（炒め米麺）・ガパオライス・カオマンガイ（鶏だし炊きご飯）、ベトナムのフォー（米麺）・バインミー、シンガポール等のラクサ（スパイシー麺）など。ナンプラー（魚醤）が味の要です。"}, {"h": "香辛料・香草", "b": "ターメリックは鮮やかな黄色。五香粉は中華のミックススパイス。コリアンダー（パクチー）は独特の香りでアジア料理に多用されます。タイカレーはインドカレーとは別物です。"}, {"h": "肉料理", "b": "チャーシューは豚バラ・肩肉を醤油・みりん等のタレで煮る、または焼く料理です。地域ごとの調理法の違いを知ると、理解が深まります。"}]}, "seasoning": {"intro": "うまみ・スパイス・油・チーズなど、調味料と食材の知識は料理の“土台”です。成分や特徴を知ると、味づくりがぐっと的確になります。", "points": [{"h": "うまみ成分", "b": "代表はグルタミン酸（昆布・トマト）、イノシン酸（鰹節）、グアニル酸（干し椎茸）。異なるうまみを組み合わせると、相乗効果で味に深みが出ます。"}, {"h": "発酵調味料", "b": "塩麹は米麹と塩を発酵させたもので、食材を柔らかくしうまみを増します。醤油には濃口・薄口・たまり・白醤油など多数。バルサミコ酢はイタリア・モデナの長期熟成酢。米酢・黒酢・りんご酢はいずれも酢酸を含む発酵調味料です。"}, {"h": "油の種類", "b": "エクストラバージンオリーブオイルは化学処理なしの一番搾りで、酸度が低い最高品質。ごま油は香りが強く仕上げ向き。太白ごま油は生搾りで香りが穏やか、と用途で使い分けます。"}, {"h": "スパイスと香り成分", "b": "ニンニクの香りはアリシン、胡椒はピペリン、唐辛子はカプサイシン。クミン・カルダモン・シナモンなど香りづけのスパイスも豊富。胡椒は黒・白・赤・グリーンと熟度で種類が変わります。"}, {"h": "甘味・料理酒の働き", "b": "砂糖は甘みだけでなく、食材を柔らかくし保存性を高めます。料理酒は臭み消し・うまみ追加・食材を柔らかくする役割。調味料は味だけでなく、機能面でも働いています。"}, {"h": "チーズと大豆食品", "b": "チーズはフレッシュ・白カビ・青カビ・ウォッシュ・ハードなどに分類。パルミジャーノ・レッジャーノはイタリアの硬質チーズです。豆腐は豆乳に凝固剤を加えて作ります。"}]}, "sweets": {"intro": "ケーキ・クリーム・焼き菓子・和菓子まで、製菓の基本を整理します。卵・砂糖・バターがどう働くかを知ると、お菓子作りがぐっと上達します。", "points": [{"h": "基本のクリーム", "b": "カスタードクリームは卵・牛乳・砂糖・小麦粉（またはコーンスターチ）。メレンゲは卵白＋砂糖を泡立てたもの。ガナッシュはチョコレートと生クリームで作るクリームです。"}, {"h": "膨らませる仕組み", "b": "スポンジケーキは卵をしっかり泡立ててふっくらと。シュー生地は中の水分が蒸気になって膨らみます。ベーキングパウダーは、生地を膨らませる働きをします。"}, {"h": "生地・食感", "b": "タルトはバターを冷たいままさっくり混ぜてサクサクに。フィナンシェは焦がしバター（ブールノワゼット）が特徴。カヌレは外がカリッと中がもちもちのフランス菓子です。"}, {"h": "固める素材", "b": "プリンは卵のタンパク質が熱で固まります。ゼラチンは動物由来、寒天は海藻由来で融点が異なります。どちらを使うかで食感が変わります。"}, {"h": "世界の焼き菓子", "b": "マカロン（メレンゲ＋アーモンド）、ティラミス（マスカルポーネ）、ブラウニー（濃厚チョコ）、ミルフィーユ（千の葉＝パイの層）、バウムクーヘン（バウム＝木）など。名前の由来を知ると覚えやすいです。"}, {"h": "和菓子", "b": "基本材料は小豆・砂糖・寒天・米粉・白玉粉など植物性。どら焼き（生地であんこを挟む）、大福、桜餅、わらび餅（本来はワラビのでんぷん）など、季節感も魅力です。"}]}};
+function buildStudyCards(){
+  const grid=document.getElementById('study-grid');
+  grid.innerHTML=GENRES.map(g=>{
+    const n=(STUDY[g.id]&&STUDY[g.id].points)?STUDY[g.id].points.length:0;
+    return '<div class="genre-card" onclick="showStudyGenre(\''+g.id+'\')">'
+      +'<span class="genre-icon">'+g.icon+'</span>'
+      +'<div class="genre-name">'+g.name+'</div>'
+      +'<div class="genre-count">解説 '+n+' トピック</div>'
+      +'<span class="genre-start">▶ 読む</span></div>';
+  }).join('');
+}
+function openStudy(){ hideToast(); showScreen('screen-study'); }
+function showStudyGenre(id){
+  const g=GENRES.find(x=>x.id===id); const d=STUDY[id];
+  document.getElementById('study-icon').textContent=g.icon;
+  document.getElementById('study-name').textContent=g.name;
+  let html='';
+  if(d&&d.intro) html+='<div class="study-intro">'+escapeHtml(d.intro)+'</div>';
+  if(d&&d.points) d.points.forEach((p,i)=>{
+    html+='<div class="lpoint"><div class="lh"><span class="no">'+(i+1)+'</span><span>'+escapeHtml(p.h)+'</span></div><div class="lb">'+escapeHtml(p.b)+'</div></div>';
+  });
+  document.getElementById('study-body').innerHTML=html;
+  document.getElementById('study-quiz-btn').onclick=()=>selectGenre(id);
+  showScreen('screen-studyDetail');
+}
+
 buildGenreCards();
+buildStudyCards();
 </script>
 </body>
 </html>
